@@ -1,17 +1,15 @@
-"""
-Django settings for core project.
-"""
-
+import os
 from pathlib import Path
 
+# Rutas del proyecto
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# ⚠️ En desarrollo
-SECRET_KEY = 'django-insecure-@us2_tsksc6kfb-v%l1(_)*6q2+i3gl_unud8*-0v1dj9hk+w1'
+# Seguridad (Clave de desarrollo)
+SECRET_KEY = 'django-insecure-clave-maestra-ignacio-nivel3'
 DEBUG = True
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
-# ✅ INSTALLED_APPS (una sola vez, consolidado)
+# Aplicaciones Instaladas
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -20,17 +18,21 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # Terceros (DRF + filtros)
+    # --- Librerías de Terceros ---
     'rest_framework',
-    'django_filters',
+    'rest_framework.authtoken',  # <--- Requisito CRÍTICO de la rúbrica
+    'drf_yasg',                  # Para la documentación
+    'corsheaders',               # Para evitar bloqueos de conexión
 
-    # Tu app
-    'biblioteca',
+    # --- Tus Apps del Proyecto ---
+    'api',       # Lógica de la Tienda Online
+    'accounts',  # Lógica de Usuarios (Login/Registro)
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware', # <--- Middleware de CORS agregado
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -57,7 +59,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
-# Base de datos (SQLite en dev)
+# Base de Datos (SQLite por defecto)
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -65,30 +67,34 @@ DATABASES = {
     }
 }
 
-# Validadores de contraseña
-AUTH_PASSWORD_VALIDATORS = [
-    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
-]
+# --- Configuración REST Framework (Ajustada a la Rúbrica) ---
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication', # <--- Token Auth activado
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated', # <--- Todo privado por defecto
+    ],
+}
 
-# 🌎 Idioma y zona horaria (opcional pero recomendado)
+# Configuración CORS (Permitir todo en desarrollo)
+CORS_ALLOW_ALL_ORIGINS = True
+
+# Configuración Regional
 LANGUAGE_CODE = 'es-cl'
 TIME_ZONE = 'America/Santiago'
 USE_I18N = True
 USE_TZ = True
 
-# Archivos estáticos
+# Archivos Estáticos
 STATIC_URL = 'static/'
-
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-# ⚙️ DRF (opcional, pero útil para filtros/orden)
-REST_FRAMEWORK = {
-    "DEFAULT_FILTER_BACKENDS": [
-        "django_filters.rest_framework.DjangoFilterBackend",
-        "rest_framework.filters.SearchFilter",
-        "rest_framework.filters.OrderingFilter",
-    ]
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'# --- Configuración para que Swagger acepte Tokens ---
+SWAGGER_SETTINGS = {
+    'SECURITY_DEFINITIONS': {
+        'Token': {
+            'type': 'apiKey',
+            'name': 'Authorization',
+            'in': 'header'
+        }
+    }
 }
